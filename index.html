@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تحدي الروبوكس الكبير</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --card-bg: rgba(17, 25, 46, 0.9);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --tile-bg: #121c36;
+      --tile-border: rgba(148, 163, 184, 0.22);
+      --tile-hover: #1a284d;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.45);
+      --robux-main: #10b981;
+      --robux-light: #34d399;
+      --robux-glow: rgba(16, 185, 129, 0.4);
+      --gold: #fbbf24;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Arabic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 88% 90%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #0f172a 0%, #060913 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .badge-stage {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+    }
+
+    .badge-robux {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.12));
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sound-toggle:hover {
+      border-color: #60a5fa;
+      background: #1e293b;
+    }
+
+    /* زر النطق الصوتي الصغير من المتصفح */
+    .btn-speak-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-speak-mini:hover {
+      background: rgba(16, 185, 129, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-speak-mini.active {
+      background: rgba(16, 185, 129, 0.35);
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 1px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #10b981, #34d399);
+      box-shadow: 0 0 12px var(--robux-glow);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hero-icon-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.2));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.25);
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 4.5vw, 1.95rem);
+      font-weight: 900;
+      background: linear-gradient(to left, #ffffff, #a7f3d0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      margin: 6px 0 6px;
+      font-size: clamp(1.1rem, 3.8vw, 1.4rem);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: clamp(0.88rem, 3.2vw, 0.98rem);
+      line-height: 1.65;
+    }
+
+    .stages-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .preview-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .preview-card strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 3px;
+    }
+
+    .preview-card span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 15, 29, 0.9);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--robux-main);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1d4ed8, 0 12px 24px var(--primary-glow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1d4ed8, 0 6px 12px var(--primary-glow);
+    }
+
+    .next-stage-wrap {
+      margin-top: 14px;
+    }
+
+    .btn-next-green {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #047857, 0 12px 24px var(--robux-glow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-next-green:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-next-green:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #047857, 0 6px 12px var(--robux-glow);
+    }
+
+    .early-exit-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-early-small {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.1);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-early-small:hover {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-early-small:active {
+      transform: translateY(1px);
+    }
+
+    .diff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .easy { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.25); }
+    .medium { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.25); }
+    .hard { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.25); }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-header {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-tile {
+      width: 100%;
+      min-height: 56px;
+      padding: 11px 12px;
+      border-radius: 15px;
+      border: 2px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-size: clamp(0.88rem, 3.2vw, 0.96rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.4;
+      box-shadow: 0 4px 0 rgba(6, 9, 19, 0.85);
+      transition: all 0.16s ease;
+      word-break: break-word;
+    }
+
+    .card-tile:hover:not(:disabled) {
+      background: var(--tile-hover);
+      border-color: #60a5fa;
+      transform: translateY(-2px);
+    }
+
+    .card-tile:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(6, 9, 19, 0.85);
+    }
+
+    .card-tile.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      box-shadow: 0 4px 0 #b45309, 0 0 16px rgba(245, 158, 11, 0.25);
+    }
+
+    .card-tile.matched {
+      border-color: var(--robux-main);
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      box-shadow: 0 2px 0 #065f46;
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .card-tile.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      animation: wobble 0.35s ease;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .status-banner {
+      min-height: 26px;
+      margin-top: 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reward-card {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .reward-amount {
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      font-weight: 900;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0;
+    }
+
+    .rbx-svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 8px;
+        align-items: flex-start;
+      }
+      .container {
+        padding: 16px 14px;
+        border-radius: 20px;
+        margin-top: 6px;
+      }
+      .navbar {
+        gap: 6px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+      }
+      .badge, .sound-toggle {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+      }
+      .board {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .card-tile {
+        min-height: 48px;
+        padding: 10px 12px;
+        border-radius: 13px;
+      }
+      .stages-preview {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .preview-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="robux-coin" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="coinOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6ee7b7"/>
+          <stop offset="50%" stop-color="#10b981"/>
+          <stop offset="100%" stop-color="#047857"/>
+        </linearGradient>
+        <linearGradient id="coinInner" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#065f46"/>
+          <stop offset="100%" stop-color="#022c22"/>
+        </linearGradient>
+      </defs>
+      <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="url(#coinOuter)" stroke="#d1fae5" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="32,12 49,22 49,42 32,52 15,42 15,22" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="25" y="25" width="14" height="14" rx="2.5" fill="url(#coinInner)"/>
+    </symbol>
+  </svg>
+
+  <main class="container">
+    <header class="navbar">
+      <div class="nav-group">
+        <span class="badge badge-stage" id="nav-stage">6 مراحل</span>
+        <span class="badge badge-robux">
+          <svg class="rbx-svg"><use href="#robux-coin"></use></svg>
+          <span>الروبوكس: <strong id="nav-robux">0</strong></span>
+        </span>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="btn-speak-mini" id="btn-speak-mode">
+          <span>🗣️</span>
+          <span id="speak-mode-text">ايش هو؟</span>
+        </button>
+        <button type="button" class="sound-toggle" id="sound-btn">
+          <span id="sound-emoji">🔊</span>
+          <span id="sound-label">الصوت مفعل</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <section id="screen-start">
+      <div class="hero-header">
+        <div class="hero-icon-wrap">
+          <svg style="width:42px;height:42px"><use href="#robux-coin"></use></svg>
+        </div>
+        <h1>مسابقة أبطال الروبوكس</h1>
+        <p class="subtitle">
+          طابق العناصر الصحيحة في <strong>6 مراحل</strong> ممتعة واجمع الروبوكس!
+        </p>
+      </div>
+
+      <div class="stages-preview">
+        <div class="preview-card">
+          <strong style="color:#34d399">3 مراحل سهلة</strong>
+          <span>+10 روبوكس لكل مرحلة</span>
+        </div>
+        <div class="preview-card">
+          <strong style="color:#fbbf24">2 مراحل متوسطة</strong>
+          <span>+15 روبوكس لكل مرحلة</span>
+        </div>
+        <div class="preview-card">
+          <strong style="color:#f87171">1 مرحلة صعبة</strong>
+          <span>+20 روبوكس للمرحلة</span>
+        </div>
+      </div>
+
+      <div class="input-wrap">
+        <input type="text" id="username-input" placeholder="اكتب اسم حسابك في روبلوكس (Username)..." autocomplete="off" />
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-start">
+        <span>ابدأ التحدي الآن</span>
+        <svg class="rbx-svg"><use href="#robux-coin"></use></svg>
+      </button>
+
+      <div class="status-banner" id="start-msg" style="color:#f87171;"></div>
+    </section>
+
+    <section id="screen-game" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="diff-pill easy" id="stage-diff">سهل (+10 روبوكس)</span>
+        <span style="font-size:0.82rem; color:var(--muted); font-weight:700;" id="player-tag"></span>
+      </div>
+      <h2 id="stage-title">عنوان المرحلة</h2>
+      <p class="subtitle" style="margin-bottom:12px;">اضغط على بطاقة من القسم الأول ثم طابقها مع البطاقة المناسبة في القسم الثاني.</p>
+
+      <div class="board">
+        <div class="column">
+          <div class="col-header">العنصر</div>
+          <div class="column" id="col-left"></div>
+        </div>
+        <div class="column">
+          <div class="col-header">التركيب الصحيح</div>
+          <div class="column" id="col-right"></div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="game-feedback"></div>
+
+      <div class="next-stage-wrap hidden" id="next-stage-box">
+        <button type="button" class="btn-next-green" id="btn-next-stage">
+          <span id="next-btn-text">التالي</span>
+          <span>⬅️</span>
+        </button>
+      </div>
+
+      <div class="early-exit-footer">
+        <button type="button" class="btn-early-small" id="btn-early-finish">
+          <svg class="rbx-svg" style="width:14px;height:14px"><use href="#robux-coin"></use></svg>
+          <span>خلاص خلاص اعطيني الروبوكس</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-end" class="hidden">
+      <div class="hero-header">
+        <div class="hero-icon-wrap">
+          <svg style="width:44px;height:44px"><use href="#robux-coin"></use></svg>
+        </div>
+        <h1 id="end-heading">مبروك يا بطل!</h1>
+        <p class="subtitle" id="end-subtext" style="margin-bottom:8px;"></p>
+      </div>
+
+      <div class="reward-card">
+        <div style="font-size:0.9rem; color:#a7f3d0; font-weight:700;">إجمالي الروبوكس المكتسب</div>
+        <div class="reward-amount">
+          <svg style="width:36px;height:36px"><use href="#robux-coin"></use></svg>
+          <span id="final-robux">0</span>
+        </div>
+        <div style="font-size:0.84rem; color:var(--muted);" id="final-stages-info"></div>
+      </div>
+
+      <div class="status-banner" id="submit-status"></div>
+      <br>
+      <button type="button" class="btn-primary" onclick="location.reload()">العب من جديد</button>
+    </section>
+  </main>
+
+  <script>
+    const WEB3FORMS_KEY = "55051d77-0a4a-4530-92ed-d59855b01681";
+
+    let isSoundOn = true;
+    let audioCtx = null;
+    let sayNameNextTap = false;
+
+    function speakText(txt) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(txt);
+      utter.lang = "ar-SA";
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    }
+
+    const btnSpeakMode = document.getElementById("btn-speak-mode");
+    const speakModeText = document.getElementById("speak-mode-text");
+
+    btnSpeakMode.addEventListener("click", () => {
+      sayNameNextTap = true;
+      btnSpeakMode.classList.add("active");
+      speakModeText.textContent = "اضغط على أي شيء";
+      speakText("ايش هو؟");
+    });
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function crystalTone(startFreq, endFreq, dur, type = "sine", delay = 0, vol = 0.22) {
+      if (!isSoundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startFreq, t);
+      if (endFreq && endFreq !== startFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      }
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    const sound = {
+      tap: () => crystalTone(780, 980, 0.08, "sine", 0, 0.2),
+      ok: () => {
+        crystalTone(987.77, 987.77, 0.11, "sine", 0, 0.24);
+        crystalTone(1318.51, 1318.51, 0.24, "sine", 0.08, 0.26);
+      },
+      bad: () => {
+        crystalTone(370, 290, 0.14, "triangle", 0, 0.22);
+        crystalTone(277, 220, 0.18, "triangle", 0.11, 0.22);
+      },
+      clear: () => {
+        crystalTone(659.25, 659.25, 0.12, "sine", 0, 0.22);
+        crystalTone(830.61, 830.61, 0.12, "sine", 0.09, 0.22);
+        crystalTone(987.77, 987.77, 0.12, "sine", 0.18, 0.24);
+        crystalTone(1318.51, 1318.51, 0.32, "sine", 0.27, 0.28);
+      },
+      finish: () => {
+        [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+          crystalTone(f, f, 0.25, "sine", i * 0.1, 0.25);
+        });
+      }
+    };
+
+    document.getElementById("sound-btn").addEventListener("click", () => {
+      isSoundOn = !isSoundOn;
+      document.getElementById("sound-emoji").textContent = isSoundOn ? "🔊" : "🔇";
+      document.getElementById("sound-label").textContent = isSoundOn ? "الصوت مفعل" : "الصوت مكتوم";
+      if (isSoundOn) sound.tap();
+    });
+
+    const stages = [
+      {
+        title: "المرحلة 1: أساسيات عالم روبلوكس",
+        diff: "سهل",
+        diffClass: "easy",
+        robux: 10,
+        pairs: [
+          { id: 1, left: "العملة داخل اللعبة", right: "Robux (روبوكس)" },
+          { id: 2, left: "برنامج صناعة المابات", right: "Roblox Studio" },
+          { id: 3, left: "مابات القفز والحواجز", right: "Obby (أوبي)" }
+        ]
+      },
+      {
+        title: "المرحلة 2: أدوات ومهارات اللاعب",
+        diff: "سهل",
+        diffClass: "easy",
+        robux: 10,
+        pairs: [
+          { id: 1, left: "تغيير شكل الشخصية", right: "Avatar (الأفاتار)" },
+          { id: 2, left: "اللعب مع أصدقائك", right: "Friends / Party" },
+          { id: 3, left: "حفظ التقدم في الأوبي", right: "Checkpoint (نقطة حفظ)" }
+        ]
+      },
+      {
+        title: "المرحلة 3: عناصر داخل المابات",
+        diff: "سهل",
+        diffClass: "easy",
+        robux: 10,
+        pairs: [
+          { id: 1, left: "مكعب الليزر القاتل", right: "Kill Brick" },
+          { id: 2, left: "منصة ظهور اللاعب", right: "SpawnLocation" },
+          { id: 3, left: "حقيبة الأدوات السفلية", right: "Backpack" }
+        ]
+      },
+      {
+        title: "المرحلة 4: أنواع المابات الشهيرة",
+        diff: "متوسط",
+        diffClass: "medium",
+        robux: 15,
+        pairs: [
+          { id: 1, left: "بناء مصنع وجمع أرباح", right: "Tycoon (تايكون)" },
+          { id: 2, left: "النجاة من الكوارث", right: "Survival (نجاة)" },
+          { id: 3, left: "تقمص الأدوار والحياة", right: "Roleplay (RP)" },
+          { id: 4, left: "تطوير القوة والتدريب", right: "Simulator (محاكي)" }
+        ]
+      },
+      {
+        title: "المرحلة 5: مصطلحات المطورين",
+        diff: "متوسط",
+        diffClass: "medium",
+        robux: 15,
+        pairs: [
+          { id: 1, left: "لغة البرمجة في روبلوكس", right: "Luau / Lua" },
+          { id: 2, left: "مكعب البناء الأساسي", right: "Part (بارت)" },
+          { id: 3, left: "تثبيت القطعة في الهواء", right: "Anchor (تثبيت)" },
+          { id: 4, left: "تلوين وخامة المجسم", right: "Material & Color" }
+        ]
+      },
+      {
+        title: "المرحلة 6: تحدي المحترفين الأخير",
+        diff: "صعب",
+        diffClass: "hard",
+        robux: 20,
+        pairs: [
+          { id: 1, left: "إخفاء المجسم بالكامل", right: "Transparency = 1" },
+          { id: 2, left: "اختراق المجسم بدون اصطدام", right: "CanCollide = false" },
+          { id: 3, left: "حدث لمس القطعة للاعب", right: "Touched Event" },
+          { id: 4, left: "سرعة ركض الشخصية", right: "WalkSpeed" },
+          { id: 5, left: "قوة قفز الشخصية", right: "JumpPower" }
+        ]
+      }
+    ];
+
+    const MAX_ROBUX = stages.reduce((sum, s) => sum + s.robux, 0);
+
+    let currentStage = 0;
+    let earnedRobux = 0;
+    let completedStagesCount = 0;
+    let playerName = "";
+    let selectedLeftBtn = null;
+    let stageMatches = 0;
+    let boardLocked = false;
+    let gameEnded = false;
+
+    const screenStart = document.getElementById("screen-start");
+    const screenGame = document.getElementById("screen-game");
+    const screenEnd = document.getElementById("screen-end");
+    const nextStageBox = document.getElementById("next-stage-box");
+
+    function updateHeader() {
+      document.getElementById("nav-robux").textContent = `${earnedRobux} / ${MAX_ROBUX}`;
+      const progress = Math.round((completedStagesCount / stages.length) * 100);
+      document.getElementById("progress-bar").style.width = `${progress}%`;
+    }
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      const nameVal = document.getElementById("username-input").value.trim();
+      if (!nameVal) {
+        sound.bad();
+        document.getElementById("start-msg").textContent = "اكتب اسم حسابك في روبلوكس أولاً للبدء!";
+        return;
+      }
+      sound.tap();
+      playerName = nameVal;
+      document.getElementById("player-tag").textContent = `اللاعب: ${playerName}`;
+      screenStart.classList.add("hidden");
+      screenGame.classList.remove("hidden");
+      renderStage();
+    });
+
+    document.getElementById("btn-next-stage").addEventListener("click", () => {
+      if (gameEnded) return;
+      sound.tap();
+      currentStage++;
+      if (currentStage < stages.length) {
+        renderStage();
+      } else {
+        endQuiz(false);
+      }
+    });
+
+    document.getElementById("btn-early-finish").addEventListener("click", () => {
+      if (gameEnded) return;
+      sound.tap();
+      endQuiz(true);
+    });
+
+    function shuffleList(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function renderStage() {
+      const st = stages[currentStage];
+      selectedLeftBtn = null;
+      stageMatches = 0;
+      boardLocked = false;
+      nextStageBox.classList.add("hidden");
+
+      updateHeader();
+      document.getElementById("nav-stage").textContent = `المرحلة ${currentStage + 1} / ${stages.length}`;
+      document.getElementById("stage-title").textContent = st.title;
+      document.getElementById("game-feedback").textContent = "";
+
+      const diffEl = document.getElementById("stage-diff");
+      diffEl.className = `diff-pill ${st.diffClass}`;
+      diffEl.innerHTML = `${st.diff} (+${st.robux} <svg class="rbx-svg" style="width:15px;height:15px"><use href="#robux-coin"></use></svg> روبوكس)`;
+
+      const colLeft = document.getElementById("col-left");
+      const colRight = document.getElementById("col-right");
+      colLeft.innerHTML = "";
+      colRight.innerHTML = "";
+
+      shuffleList(st.pairs).forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "card-tile";
+        b.textContent = item.left;
+        b.dataset.id = item.id;
+        b.onclick = () => pickLeft(b);
+        colLeft.appendChild(b);
+      });
+
+      shuffleList(st.pairs).forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "card-tile";
+        b.textContent = item.right;
+        b.dataset.id = item.id;
+        b.onclick = () => pickRight(b);
+        colRight.appendChild(b);
+      });
+    }
+
+    function consumeSpeakIfActive(btn) {
+      if (!sayNameNextTap) return false;
+      sayNameNextTap = false;
+      btnSpeakMode.classList.remove("active");
+      speakModeText.textContent = "ايش هو؟";
+      speakText(btn.textContent.trim());
+      return true;
+    }
+
+    function pickLeft(btn) {
+      if (consumeSpeakIfActive(btn)) return;
+      if (boardLocked || btn.classList.contains("matched")) return;
+      sound.tap();
+      document.querySelectorAll("#col-left .card-tile").forEach(el => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedLeftBtn = btn;
+    }
+
+    function pickRight(btn) {
+      if (consumeSpeakIfActive(btn)) return;
+      if (boardLocked || !selectedLeftBtn || btn.classList.contains("matched")) return;
+      const fb = document.getElementById("game-feedback");
+
+      if (selectedLeftBtn.dataset.id === btn.dataset.id) {
+        sound.ok();
+        selectedLeftBtn.classList.remove("selected");
+        selectedLeftBtn.classList.add("matched");
+        selectedLeftBtn.disabled = true;
+        btn.classList.add("matched");
+        btn.disabled = true;
+        selectedLeftBtn = null;
+        stageMatches++;
+
+        fb.style.color = "#34d399";
+        fb.textContent = "مطابقة صحيحة! كفو ⚡";
+
+        const st = stages[currentStage];
+        if (stageMatches === st.pairs.length) {
+          boardLocked = true;
+          earnedRobux += st.robux;
+          completedStagesCount++;
+          updateHeader();
+          sound.clear();
+          fb.innerHTML = `أنهيت المرحلة وربحت +${st.robux} <svg class="rbx-svg" style="width:17px;height:17px"><use href="#robux-coin"></use></svg> روبوكس! اضغط التالي.`;
+
+          document.getElementById("next-btn-text").textContent =
+            currentStage < stages.length - 1 ? "التالي" : "إنهاء واستلام الروبوكس";
+          nextStageBox.classList.remove("hidden");
+        }
+      } else {
+        sound.bad();
+        boardLocked = true;
+        btn.classList.add("wrong");
+        selectedLeftBtn.classList.add("wrong");
+        fb.style.color = "#f87171";
+        fb.textContent = "خطأ! جرّب تركيباً آخر";
+
+        setTimeout(() => {
+          btn.classList.remove("wrong");
+          if (selectedLeftBtn) {
+            selectedLeftBtn.classList.remove("wrong", "selected");
+            selectedLeftBtn = null;
+          }
+          boardLocked = false;
+        }, 620);
+      }
+    }
+
+    async function endQuiz(isEarlyExit) {
+      if (gameEnded) return;
+      gameEnded = true;
+      sound.finish();
+
+      screenGame.classList.add("hidden");
+      screenEnd.classList.remove("hidden");
+
+      document.getElementById("nav-stage").textContent = isEarlyExit ? "إنهاء مبكر" : "مكتمل 100%";
+      document.getElementById("end-heading").textContent = isEarlyExit
+        ? `تم إيقاف المسابقة يا ${playerName}!`
+        : `كفو عليك يا ${playerName}! 🏆`;
+
+      document.getElementById("end-subtext").textContent = isEarlyExit
+        ? "اخترت إنهاء المسابقة مبكراً والحصول على الروبوكس الذي جمعته حتى الآن."
+        : "أتممت جميع المراحل الست بنجاح وحصلت على كامل مكافأة الروبوكس!";
+
+      document.getElementById("final-robux").textContent = `${earnedRobux} روبوكس`;
+      document.getElementById("final-stages-info").textContent =
+        `المراحل المكتملة: ${completedStagesCount} من ${stages.length} • الحد الأقصى: ${MAX_ROBUX} روبوكس`;
+
+      const statusEl = document.getElementById("submit-status");
+      statusEl.style.color = "#fbbf24";
+      statusEl.textContent = "جاري إرسال طلب الروبوكس والنتيجة...";
+
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `${isEarlyExit ? "[إنهاء مبكر]" : "[مكتمل]"} طلب روبوكس - ${playerName}`,
+            roblox_username: playerName,
+            robux_earned: `${earnedRobux} / ${MAX_ROBUX}`,
+            completed_stages: `${completedStagesCount} / ${stages.length}`,
+            finish_type: isEarlyExit ? "إنهاء مبكر (خلاص خلاص اعطيني الروبوكس)" : "إكمال جميع المراحل"
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          statusEl.style.color = "#34d399";
+          statusEl.textContent = "✅ تم إرسال بياناتك ومجموع الروبوكس بنجاح!";
+        } else {
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = "تعذر الإرسال حالياً، تأكد من اتصالك بالإنترنت.";
+        }
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "حدث خطأ في الاتصال بالخادم.";
+      }
+    }
+  </script>
+</body>
+</html>
